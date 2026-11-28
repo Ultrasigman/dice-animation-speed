@@ -1,6 +1,6 @@
 # Animation Speed
 
-Add a 1×–8× slider for dice rolls, Skip rerolls, and scoring in Dice Have No Eyes. Compatible with build `2026.11.27-76d72f4` and Star Guts Pool.
+Add a 1×–8× slider for dice rolls, Skip rerolls, and scoring in Dice Have No Eyes. Compatible with build `2026.11.27-76d72f4`.
 
 ## Install
 
