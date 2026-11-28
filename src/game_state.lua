@@ -136,6 +136,9 @@ end
 	source = patch_once(source, "TIME() + 0.1)", "TIME() + 0.1 / roll_steps)")
 	source = patch_once(source, "state.roll_end_time = TIME() + 1.2",
 		"state.roll_end_time = TIME() + 1.2 / roll_multiplier(k)")
+	source = patch_once(source, "hop = function(self, z_vel)\n", [[hop = function(self, z_vel, motion_speed)
+			self._hop_motion_speed = motion_speed
+]])
 
 	-- Advance the flight in fixed-size steps so fast rolls can land sooner.
 	-- Keep the ordinary horizontal movement and collision update once per tick.
@@ -144,8 +147,31 @@ end
 	local first = assert(source:find(flight_start, 1, true))
 	local last = assert(source:find(flight_end, first, true))
 	local flight = source:sub(first, last - 1):gsub("(\t[^\n]+)", "\t%1")
-	return source:sub(1, first - 1) .. "\t\t\tfor _ = 1, roll_steps do\n"
-		.. flight .. "\t\t\tend\n\n" .. source:sub(last)
+	return source:sub(1, first - 1) .. [[
+			local flight_steps = math.max(roll_steps, self._hop_motion_speed or 1)
+			for _ = 1, flight_steps do
+]] .. flight .. [[
+			end
+			if self.z_vel == 0 then self._hop_motion_speed = nil end
+
+]] .. source:sub(last)
+end
+
+local function patch_item(source)
+	local publish = "\tlocal function publish_points_and_text_if_any(points, multiplier)"
+	source = patch_once(source, publish, [[
+	local function passive_roll_speed()
+		local machine = k.state and k.state.machine
+		if item.usage == "passive" and machine and machine:in_state("player_turn_roll_wait") then
+			return animation_speed.get()
+		end
+		return 1
+	end
+
+]] .. publish)
+	source = patch_once(source, "local wait_between_items = 0.5", "local wait_between_items = 0.5 / passive_roll_speed()")
+	return patch_once(source, '\n\t\t\td:hop()\n\t\tend\n\t\taudio:play_now(table.pick_random({"roll_click_1", "roll_click_2", "roll_click_3"}), activate_var',
+		'\n\t\t\td:hop(nil, passive_roll_speed())\n\t\tend\n\t\taudio:play_now(table.pick_random({"roll_click_1", "roll_click_2", "roll_click_3"}), activate_var')
 end
 
 local function patch_game(source)
@@ -176,6 +202,7 @@ local function prepare_loaders()
 	local patches = {
 		["src.states.options"] = patch_options,
 		["src.entities.dice"] = patch_dice,
+		["src.entities.item"] = patch_item,
 		["src.states.game"] = patch_game,
 		["src.entities.encounter_timeline"] = patch_timeline,
 	}
