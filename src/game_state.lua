@@ -1,4 +1,4 @@
--- Animation Speed for Dice Have No Eyes.
+-- Mod Name: Animation Speed
 local supported_build = "2026.11.27-76d72f4"
 local entry_path = "src/game_state.lua"
 local save_key = "animation_speed_multiplier"
