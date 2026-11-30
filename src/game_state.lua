@@ -1,5 +1,5 @@
 -- Mod Name: Animation Speed
-local supported_build = "2026.11.27-76d72f4"
+local supported_build = "2026.11.30-aa562bc"
 local entry_path = "src/game_state.lua"
 local save_key = "animation_speed_multiplier"
 local animation_speed = {minimum = 1, maximum = 8}
@@ -188,12 +188,18 @@ local function patch_game(source)
 end
 
 local function patch_timeline(source)
-	local points_per_pause = "local to_take = math.max(1, math.ceil(self.points.points / (SAVE.accessibility.fast_anim and 10 or 120)))"
-	source = patch_once(source, points_per_pause, [[local speed = animation_speed.get()
+	local chunk = "local chunk = math.max(1, math.ceil((player_target - start) / (SAVE.accessibility.fast_anim and 20 or 240)))"
+	if source:find(chunk, 1, true) then
+		source = patch_once(source, chunk, [[local steps = (SAVE.accessibility.fast_anim and 20 or 240) / animation_speed.get()
+					local chunk = math.max(1, math.ceil((player_target - start) / steps))]])
+	else
+		local points_per_pause = "local to_take = math.max(1, math.ceil(self.points.points / (SAVE.accessibility.fast_anim and 10 or 120)))"
+		source = patch_once(source, points_per_pause, [[local speed = animation_speed.get()
 				local to_take = math.max(1, math.ceil(self.points.points * speed / (SAVE.accessibility.fast_anim and 10 or 120)))
 				local splashes = 0]])
-	source = patch_once(source, "async.yield()", [[splashes = splashes + 1
+		source = patch_once(source, "async.yield()", [[splashes = splashes + 1
 						if splashes % speed == 0 then async.yield() end]])
+	end
 	return patch_once(source, "local frames = SAVE.accessibility.fast_anim and 10 or 90",
 		"local frames = (SAVE.accessibility.fast_anim and 10 or 90) / animation_speed.get()")
 end
