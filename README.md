@@ -1,6 +1,6 @@
 # Animation Speed
 
-Add a 1×–8× slider for dice rolls, Skip rerolls, passive item effects after rolls, and scoring in Dice Have No Eyes. Compatible with build `2026.11.27-76d72f4`.
+Add a 1×–8× slider for dice rolls, Skip rerolls, passive item effects after rolls, and scoring in Dice Have No Eyes. Tested on build `2026.11.27-76d72f4`.
 
 ## Install
 

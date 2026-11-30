@@ -219,17 +219,16 @@ local function prepare_loaders()
 end
 
 local boot = assert(loadstring(original_entry(), "@" .. entry_path))
-if BUILD_ID == supported_build then
-	local ok, loaders = pcall(prepare_loaders)
-	if ok then
-		for name, loader in pairs(loaders) do
-			package.preload[name] = loader
-		end
-		print("Animation Speed enabled for " .. BUILD_ID)
-	else
-		print("Animation Speed skipped: " .. tostring(loaders))
+if BUILD_ID ~= supported_build then
+	print("Animation Speed was tested on " .. supported_build .. ", running on " .. tostring(BUILD_ID))
+end
+local ok, loaders = pcall(prepare_loaders)
+if ok then
+	for name, loader in pairs(loaders) do
+		package.preload[name] = loader
 	end
+	print("Animation Speed enabled for " .. tostring(BUILD_ID))
 else
-	print("Animation Speed uses the original game for build " .. tostring(BUILD_ID))
+	print("Animation Speed skipped: " .. tostring(loaders))
 end
 return boot(...)
